@@ -1,0 +1,113 @@
+{
+  "task": "stack",
+  "model": "astra",
+  "mode": "code",
+  "seed": 0,
+  "seconds": 87.945,
+  "calls": null,
+  "success": true,
+  "robot_commands": 13,
+  "goal": "Place red on green and release. Retreat to inspect.",
+  "backend": "local-panda",
+  "status": "finished",
+  "commands": [
+    {
+      "op": "move_xy",
+      "x": 300,
+      "y": 300
+    },
+    {
+      "op": "pick_z"
+    },
+    {
+      "op": "hover"
+    },
+    {
+      "op": "move_xy",
+      "x": 357,
+      "y": 374
+    },
+    {
+      "op": "pick_z"
+    },
+    {
+      "op": "close"
+    },
+    {
+      "op": "hover"
+    },
+    {
+      "op": "move_xy",
+      "x": 329,
+      "y": 270
+    },
+    {
+      "op": "place_z"
+    },
+    {
+      "op": "jog",
+      "dx": -4,
+      "dy": -25
+    },
+    {
+      "op": "open"
+    },
+    {
+      "op": "hover"
+    },
+    {
+      "op": "wait"
+    }
+  ],
+  "command_seconds": [
+    16.39,
+    16.854,
+    35.238,
+    35.784,
+    36.252,
+    54.508,
+    55.153,
+    55.701,
+    56.17,
+    74.913,
+    75.294,
+    75.922,
+    76.143
+  ],
+  "initial_goal": "Place red on green and release. Retreat to inspect.",
+  "frame_count": 79,
+  "submissions": [
+    {
+      "start_seconds": 15.652,
+      "end_seconds": 16.857,
+      "source": "robot.move_xy(300,300)\nrobot.pick_z()\n",
+      "output": "",
+      "error": false,
+      "commands": 2
+    },
+    {
+      "start_seconds": 34.43,
+      "end_seconds": 36.255,
+      "source": "robot.hover()\nrobot.move_xy(357,374)\nrobot.pick_z()\n",
+      "output": "",
+      "error": false,
+      "commands": 3
+    },
+    {
+      "start_seconds": 53.943,
+      "end_seconds": 56.173,
+      "source": "robot.close()\nrobot.hover()\nrobot.move_xy(329,270)\nrobot.place_z()\n",
+      "output": "",
+      "error": false,
+      "commands": 4
+    },
+    {
+      "start_seconds": 74.36,
+      "end_seconds": 76.146,
+      "source": "robot.jog(-4,-25)\nrobot.open()\nrobot.hover()\nrobot.wait()\n",
+      "output": "",
+      "error": false,
+      "commands": 4
+    }
+  ]
+}

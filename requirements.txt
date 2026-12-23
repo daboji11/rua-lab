@@ -1,0 +1,7 @@
+# Tested on Apple silicon, Python 3.11
+robosuite==1.4.0
+mujoco==3.3.7
+numpy==1.26.4
+opencv-python==4.11.0.86
+scipy>=1.11,<2
+Pillow>=10

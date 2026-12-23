@@ -1,0 +1,57 @@
+{
+  "task": "precision",
+  "model": "astra",
+  "mode": "code",
+  "seed": 0,
+  "seconds": 41.537,
+  "calls": null,
+  "success": true,
+  "robot_commands": 3,
+  "goal": "Push red along the table. Let its center settle inside the blue inner ring (≤ 12 mm). XY only.",
+  "tolerance_mm": 12,
+  "error_mm": 1.35995005,
+  "lifted": false,
+  "contact": true,
+  "backend": "local-panda",
+  "status": "finished",
+  "commands": [
+    {
+      "op": "jog",
+      "dx": 42,
+      "dy": 0
+    },
+    {
+      "op": "move_xy",
+      "x": 401,
+      "y": 300
+    },
+    {
+      "op": "wait"
+    }
+  ],
+  "command_seconds": [
+    10.261,
+    22.31,
+    22.536
+  ],
+  "initial_goal": "Push red along the table. Let its center settle inside the blue inner ring (≤ 12 mm). XY only.",
+  "frame_count": 26,
+  "submissions": [
+    {
+      "start_seconds": 9.373,
+      "end_seconds": 10.264,
+      "source": "robot.jog(42,0)\n",
+      "output": "",
+      "error": false,
+      "commands": 1
+    },
+    {
+      "start_seconds": 20.974,
+      "end_seconds": 22.54,
+      "source": "robot.move_xy(401,300)\nrobot.wait()\n",
+      "output": "",
+      "error": false,
+      "commands": 2
+    }
+  ]
+}

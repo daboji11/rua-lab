@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUA Lab · Robot control</title>
+<style>
+:root{--ink:#162638;--sub:#53677a;--line:#d5dee6;--blue:#3456cf;--bg:#f2f5f7;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,header{max-width:1770px;margin:auto;padding:0 2.6vw}
+header,.row,.bar,.metrics,.tag{display:flex;align-items:center;gap:10px}
+header{height:69px}
+h1{font-size:23px;letter-spacing:-.8px;margin:0}
+h2{font-size:16px;margin:0;letter-spacing:-.25px}
+.sub,small{color:var(--sub);font-size:12px}
+.logo{background:var(--blue);color:white;border-radius:10px;padding:6px;width:35px;height:35px}
+.space{flex:1}
+#calls{width:78px}
+#budget{font-size:12px;padding:4px 6px;white-space:nowrap}
+.warn{color:#9a5100;background:#fff0cc;border-radius:6px}
+#saveInfo{display:flex;align-items:center;gap:10px;font-size:12px}
+#saveStatus{color:var(--sub)}
+#saveStatus.saved{color:#046547}
+#saveStatus.warn{color:#8d4200;padding:2px 6px}
+#saveInfo a{color:var(--blue);text-underline-offset:3px;white-space:nowrap}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:8px;padding:8px 11px;min-width:0;transition:background .12s}
+button{font-weight:550;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:enabled:hover,select:hover,.step.active{border-color:#9dadf4;color:#233caa;background:#edf1ff}
+button:disabled{opacity:.5;cursor:default}
+button:enabled:active{transform:translateY(1px)}
+button.primary{background:var(--blue);color:white;border-color:transparent}
+button.primary:enabled:hover{background:#243bae;color:#fff}
+:focus-visible{outline:3px solid #829aff;outline-offset:2px}
+select{cursor:pointer}
+.panel,.bar{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden}
+.bar{padding:12px 15px;flex-wrap:wrap}
+.bar label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.bar select,.bar input{color:var(--ink);font-size:14px;font-weight:500}
+#seed{width:76px}
+#task{max-width:240px}
+#goal{font-size:clamp(16px,1.45vw,22px);font-weight:600;letter-spacing:-.4px;line-height:1.26}
+.mission{padding:18px 2px;gap:20px}
+.tag{background:#e6ecf3;font:600 12px var(--mono);padding:7px 10px;border-radius:50px;gap:6px;white-space:nowrap}
+.tag:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+.ok{color:#046547;background:#ddf7ed}
+.bad{color:#aa3122;background:#ffebe6}
+#clock{font:600 21px var(--mono);font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,24vw,365px);gap:16px}
+.frames{display:grid;grid-template-columns:minmax(0,1fr)}
+.figure{padding:0;display:flex;flex-direction:column}
+.heading{height:46px;padding:0 15px;border-bottom:1px solid var(--line);justify-content:space-between}
+.heading small,.metrics b,#msg{font-family:var(--mono)}
+#view{display:block;width:100%;height:auto;aspect-ratio:8/3;max-height:clamp(225px,calc(100dvh - 376px),660px);object-fit:contain;user-select:none;pointer-events:none}
+#camera{position:relative;background:#dce1e6}
+#camera:after{content:"";position:absolute;inset:0 auto 0 50%;width:2px;background:white;transform:translateX(-50%);pointer-events:none}
+.single #view{aspect-ratio:4/3}
+.single #camera:after,.single .side-caption{display:none}
+.caption{display:grid;grid-template-columns:1fr 1fr;color:var(--sub);font-size:12px;border-top:1px solid var(--line)}
+.caption>span{display:flex;align-items:center;gap:8px;padding:7px 13px}
+.caption b{font:600 11px var(--mono);color:var(--blue)}
+.side-caption{border-left:1px solid var(--line)}
+.single .caption{grid-template-columns:1fr}
+#liveTask{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#views{display:flex;align-items:center;gap:2px;border-radius:8px;background:#f0f3f7;padding:3px}
+#views button{font-size:12px;padding:3px 8px;display:flex;align-items:center;gap:5px;line-height:1.25;border-radius:6px;border:1px solid transparent;color:var(--sub);background:transparent}
+#views button[aria-pressed=true]{background:white;color:#284ab7;box-shadow:0 1px 3px #112b5121;border-color:#d3dfef}
+#views button:hover{color:var(--blue)}
+#views svg{width:16px;height:12px;stroke:currentColor;fill:none;stroke-width:1.5}
+.metrics{margin-top:12px;justify-content:space-between;padding:13px 17px;flex-wrap:wrap}
+.metrics div{display:grid;gap:4px}
+.metrics b{font-weight:550}
+.pad{padding:14px;display:grid;gap:11px}
+[hidden]{display:none!important}
+.pad .row>*:not(small){flex:1}
+#edit{font:14px/1.65 var(--mono);resize:vertical;min-height:120px;height:clamp(140px,27vh,340px);background:#172438;color:#eef2ff;padding:13px;border:0}
+#edit::placeholder{color:#adbed9}
+#code{grid-template-columns:minmax(0,1fr)}
+#edit{width:100%;tab-size:4}
+.scripting aside{min-width:0;align-self:start}
+@media(min-width:871px){
+  .layout.scripting{grid-template-columns:minmax(0,1fr) clamp(340px,33vw,520px)}
+}
+.scripting #edit{font:13px/1.55 var(--mono);height:clamp(150px,calc(100dvh - 603px),335px)}
+#stop{border-color:#f1bdb6;color:#a42e21;background:#fff3f1}
+#pyTools{display:grid;gap:8px;min-width:0}
+#console{min-width:0;border:1px solid var(--line);border-radius:8px;background:#f6f8fb}
+#console .row{justify-content:space-between;padding:6px 10px;color:var(--sub);font-size:12px;font-weight:600}
+#console.error{background:#fff7f5;border-color:#eac0ba;color:#a42e21}
+#console.error .row,#console.error small{color:inherit}
+#output{font:12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:3em;max-height:10.5em;overflow:auto;padding:0 10px;margin:0 0 7px}
+#output:empty::after{content:'Use print() to inspect values.';color:var(--sub)}
+#pyTools summary{cursor:pointer;color:var(--blue);font-weight:550;font-size:13px}
+#pyTools p{margin:6px 0 0;font-size:12px;color:var(--sub)}
+#pyTools code{font:12px/1.55 var(--mono);color:var(--ink)}
+#msg{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px 15px;max-height:95px;overflow:auto;border-top:1px solid var(--line)}
+#stick{width:142px;height:142px;margin:auto;position:relative;border-radius:50%;background:radial-gradient(circle,#fff 30%,#eaf0f8 95%);border:1px solid #c1cfe1;touch-action:none;user-select:none}
+#stick button,#knob{position:absolute;border:0;border-radius:50%}
+#stick button{font-size:20px;width:33px;height:33px;padding:0;background:transparent}
+#stick button:enabled:hover{background:#d4ddff}
+#knob{background:var(--blue);width:49px;height:49px;left:calc(50% - 24.5px);top:calc(50% - 24.5px);box-shadow:inset 0 0 0 6px #0001,0 4px 9px #20398645;cursor:grab}
+#knob:active{cursor:grabbing}
+.pad .buttons{display:grid;gap:8px}
+.planar .vertical,body:not(.planar) .push{display:none}
+.jog{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:10px}
+@media(max-height:790px){header{height:52px}.mission{padding:12px 2px}.bar{padding:8px 12px}.pad{gap:8px;padding:10px}.metrics{padding:9px 13px}.heading{height:39px}.frames{gap:8px}#msg{padding:8px 11px}.layout{gap:10px}}
+@media(max-width:1030px){main,header{padding:0 12px}.bar{gap:6px}.layout{grid-template-columns:minmax(0,1fr) 300px}.row{gap:7px}.heading{padding:0 10px}.mission{gap:10px}button{padding:8px}.pad{padding:10px}.caption>span{padding:6px 9px}.subtitle{display:none}}
+@media(max-width:805px){.layout{grid-template-columns:1fr}.bar{justify-content:space-between}.mission{flex-wrap:wrap}#goal{min-width:56%}.heading small{font-size:10px}#edit{height:155px}.metrics{margin-top:7px}.frames{gap:6px}.heading{height:40px}.subtitle{display:none}h2{font-size:14px}}
+#gate{max-width:660px;margin:clamp(36px,12vh,145px) auto;padding:40px 32px;text-align:center}
+#gate h2{font-size:27px;margin:8px 0}
+#gate p{margin:12px auto 24px;max-width:420px;color:var(--sub)}
+#gate .primary{padding:12px 22px;font-size:16px}
+#gateDriver{font:600 14px var(--mono);color:var(--blue)}
+#gateInfo{min-height:20px;margin:12px auto 0}
+@media(max-height:790px){
+  #view{max-height:clamp(200px,calc(100dvh - 301px),500px)}
+}
+@media(max-height:700px) and (min-width:806px){
+  header{height:42px}.logo{width:30px;height:30px}.bar{padding:5px 10px}
+  .mission{padding:8px 2px}.pad{gap:6px;padding:8px}
+  .pad button,.bar select,.bar input,.bar button{padding-block:6px}
+  #stick button{padding:0}.metrics{margin-top:7px;padding:6px 12px}
+  #view{max-height:clamp(190px,calc(100dvh - 263px),450px)}
+  #msg{padding:6px 10px;max-height:48px}
+}
+@media(max-width:1070px){.bar{gap:5px}.bar label{gap:5px}.bar button,.bar input,.bar select{padding-inline:7px}#liveTask{display:none}}
+@media(max-width:870px){.layout{grid-template-columns:1fr}.metrics{margin-top:7px}#view{max-height:47dvh}}
+@media(max-width:520px){.caption>span{padding:6px 7px;gap:5px}.caption{font-size:11px}#views button{padding:3px 6px}}
+@media(max-width:660px){
+  header:has(#saveInfo:not([hidden])){height:auto;min-height:52px;padding-block:7px;flex-wrap:wrap;row-gap:4px}
+  #saveInfo{order:1;flex-basis:100%;justify-content:flex-end}
+}
+</style>
+<header>
+  <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 21h12M6 20l-2-8m6 8-2-8m0-3 6-5 4 4m-9 4 5-4m3 4 1-4 4 1"/><circle cx="6" cy="10" r="3"/></svg>
+  <h1>RUA Lab</h1><span class="sub subtitle">/ &nbsp; Panda control</span>
+  <span class="space"></span><span class="sub subtitle">Driver labels only · Models connect externally</span><span id="session" class="sub"></span>
+  <span id="saveInfo" hidden>
+    <span id="saveStatus" role="status"></span>
+    <a id="videoFile" hidden download>Replay</a>
+    <a id="resultsFile" href="/results.csv" hidden download>CSV</a>
+    <a id="scorecard" href="/scorecard.md" target="_blank" rel="noopener" hidden>Scorecard ↗</a>
+  </span>
+  <span id="network" class="tag">Connecting</span>
+</header>
+<main>
+  <section class="panel" id="gate" hidden>
+    <div id="gateDriver"></div>
+    <h2>Ready to reveal</h2>
+    <p>The simulator is ready. Reveal the task to start the clock. The driver label records who controls this run.</p>
+    <button type="button" class="primary" id="start">Reveal task &amp; start</button>
+    <div id="gateInfo" role="status" class="sub"></div>
+    <button type="button" id="configure">Change setup</button>
+  </section>
+  <form class="bar" id="config">
+    <label>Task <select id="task" required></select></label>
+    <label>Driver <select id="driver">
+      <option value="sandbox:joystick">Sandbox · Joystick</option><option value="sandbox:code">Sandbox · Code</option>
+      <option value="astra:code">Astra · Code</option><option value="skydive:code">Skydive · Code</option><option value="skydive:joystick">Skydive · Joystick</option>
+    </select></label>
+    <label>Seed <input id="seed" type="number" min="0" max="4294967295" required value="0"></label>
+    <button id="reset" disabled>↻ Reset</button><div class="space"></div>
+    <label id="callField" hidden title="Observed model calls only. Leave blank if unknown.">Calls <input id="calls" min="0" type="number" placeholder="N/A"></label>
+    <button id="finish" disabled type="button">Finish run</button>
+  </form>
+  <div class="row mission" id="mission" aria-live="polite"><div id="goal" class="space">Waiting for the simulator…</div><span id="result" class="tag">Ready</span><span id="budget" class="sub"></span><span id="clock">00:00</span></div>
+  <div class="layout" id="workspace">
+    <section>
+      <div class="frames">
+        <div class="panel figure" id="cameras">
+          <div class="row heading">
+            <h2>Robot view</h2><small class="space" id="liveTask"></small>
+            <div id="views" role="group" aria-label="Camera layout">
+              <button id="single" type="button" aria-pressed="false"><svg viewBox="0 0 18 14" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2"/></svg>Single</button>
+              <button id="dual" type="button" aria-pressed="true"><svg viewBox="0 0 18 14" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2"/><path d="M9 1v12"/></svg>Dual</button>
+            </div>
+          </div>
+          <div id="camera"><img id="view" alt="Synchronized oblique views of the robot and workspace" draggable="false"></div>
+          <div class="caption"><span><b>01</b> Main view</span><span class="side-caption"><b>02</b> Side close-up</span></div>
+        </div>
+      </div>
+      <div class="panel metrics">
+        <div><small>Tool XYZ · mm</small><b id="eef">—</b></div>
+        <div><small>Gripper</small><b id="grip">—</b></div>
+        <div><small>Robot commands</small><b id="count">—</b></div>
+        <div><small>Seed</small><b id="liveSeed">—</b></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="row heading"><h2 id="driveTitle">Controls</h2><small id="modeLabel"></small></div>
+      <div id="joystick" class="pad" hidden>
+        <div class="row"><small>Step</small><button class="step">5 mm</button><button class="step active">20 mm</button><button class="step">50 mm</button></div>
+        <div class="jog">
+          <div id="stick">
+            <button data-jog="0,-1,0" style="left:54px;top:0" aria-label="Move +Y">↑</button>
+            <button data-jog="-1,0,0" style="left:0;top:54px" aria-label="Move left">←</button>
+            <button data-jog="1,0,0" style="right:0;top:54px" aria-label="Move right">→</button>
+            <button data-jog="0,1,0" style="left:54px;bottom:0" aria-label="Move −Y">↓</button>
+            <div id="knob" title="Drag to move in XY"></div>
+          </div>
+          <div class="buttons vertical"><button data-jog="0,0,1">Z + Raise</button><button data-jog="0,0,-1">Z − Lower</button></div>
+          <div class="buttons push"><small id="contact">No contact</small><button data-op="wait">Wait</button></div>
+        </div>
+        <div class="row vertical"><button data-op="open">Open grip</button><button data-op="close">Close grip</button></div>
+        <div class="row vertical"><button data-op="hover">Hover</button><button data-op="pick_z">Pick Z</button><button data-op="place_z">Place Z</button></div>
+        <small>Drag and release the stick or tap an arrow. Each gesture moves one step in the robot’s XY plane.</small>
+      </div>
+      <div id="code" class="pad" hidden>
+        <textarea id="edit" maxlength="8192" aria-label="Robot program" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <div class="row">
+          <button id="run" class="primary" aria-keyshortcuts="Meta+Enter Control+Enter">Run Python</button>
+          <button id="stop" hidden>■ Stop</button>
+          <button id="clear">Clear</button>
+          <small title="Run with Command or Control and Enter">⌘ / Ctrl + ↵</small>
+        </div>
+        <div id="pyTools" hidden>
+          <section id="console" aria-label="Python output">
+            <div class="row">Output <small id="pyStatus"></small></div>
+            <pre id="output" role="log" tabindex="0"></pre>
+          </section>
+          <small>Each run starts with fresh variables. Up to 32 robot commands and 60 seconds per run.</small>
+          <details>
+            <summary>Robot API · np · cv2 · math</summary>
+            <p><code>robot.image('main')</code> returns a fresh RGB array. Use <code>'side'</code> or <code>'pair'</code> for the second view or both views.</p>
+            <p><code>robot.state()</code> returns a dictionary with <code>xyz_mm</code>, <code>grip</code>, <code>robot_commands</code> and <code>success</code>.</p>
+            <p>NumPy subset (<code>np</code>) includes <code>array, where, nonzero, argwhere, clip, mean, linalg.norm, count_nonzero</code>.</p>
+            <p>OpenCV subset (<code>cv2</code>) includes <code>inRange, cvtColor, COLOR_RGB2HSV, moments, findContours, boundingRect, contourArea</code>.</p>
+            <p><code class="push">robot.jog(dx, dy)</code><code class="vertical">robot.jog(dx, dy, dz)</code> moves up to ±50 mm per axis. Positive dy decreases tool Y.</p>
+            <p><code>robot.move_xy(u, v)</code> uses table coordinates in mm, with u = 300 + X and v = 300 − Y. Use integers from 0 to 599.</p>
+            <p><code>robot.wait()</code><span class="vertical"><br><code>robot.hover() · robot.pick_z() · robot.place_z()<br>robot.open() · robot.close()</code></span></p>
+          </details>
+        </div>
+        <small id="batchHelp">Write up to 32 robot calls, one per line. Use table coordinates for move_xy, with (300, 300) at center.</small>
+      </div>
+      <div id="msg" role="status">Loading…</div>
+    </aside>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const text=(id,value)=>$(id).textContent=value;
+const tag=(id,value,style='')=>{text(id,value);$(id).className='tag '+style};
+const log=(value,error=false)=>{
+  const id=$('gate').hidden?'msg':'gateInfo';
+  text(id,value);$(id).className=error?'bad':'';
+};
+const defaultTasks={lift:'Lift',move_left:'Move left',line_up:'Line up',stack:'Stack'};
+let preparing=false, configuring=false;
+let state, tasks={}, busy=false, pending=false, online=false, step=20, epoch=0, clockStart=0, shownRev, lastView;
+let launching=false, stopping=false;
+let lastSource='', editorBaseline='';
+function pythonMode(){return state?.mode==='code' && state.python===true}
+function running(){return launching || (pythonMode() && state.python_busy===true)}
+function locked(){return busy || running() || stopping}
+function config(){
+  const [model,mode]=$('driver').value.split(':');
+  return {task:$('task').value,model,mode,seed:$('seed').valueAsNumber};
+}
+function changed(){
+  if(waiting(state)&&!configuring)return false;
+  return state && Object.entries(config()).some(([key,value])=>state[key]!==value);
+}
+function waiting(s){
+  return Boolean(s&&s.model!=='sandbox'&&s.started===false);
+}
+function blocked(){
+  return !online||!state||locked()||waiting(state)||state.done||changed();
+}
+function showAutosave(s){
+  const save=s?.autosave;
+  const visible=Boolean(save&&s.started&&s.model!=='sandbox'&&!preparing);
+  $('saveInfo').hidden=!visible;
+  const saved=visible&&s.done&&save.status==='saved';
+  $('scorecard').hidden=$('resultsFile').hidden=!saved;
+  $('videoFile').hidden=!saved||!save.video;
+  if(!$('videoFile').hidden) $('videoFile').href='/'+save.run_id+'/'+save.video;
+  if(!visible)return;
+  const failed=save.status==='error';
+  let label=failed?'Save failed':saved?'Saved':s.done?'Saving…':'Auto-saving';
+  if(save.replay==='error')label+=' · Replay failed';
+  else if(s.done&&save.replay==='pending')label+=' · Preparing replay…';
+  const status=$('saveStatus');
+  if(status.textContent!==label)status.textContent=label;
+  status.className=failed||save.replay==='error'?'warn':saved?'saved':'';
+  status.title=save.run_id?'Run ID '+save.run_id:'';
+}
+function controls(){
+  showAutosave(state);
+  const dirty=changed();
+  $('reset').disabled=!online||locked();
+  text('reset',dirty||configuring?config().model==='sandbox'?'Open sandbox':'Prepare run':'↻ Reset');
+  $('start').disabled=!online||locked()||!waiting(state)||dirty||configuring;
+  $('configure').disabled=locked();
+  $('gate').hidden=!waiting(state)&&!preparing;
+  $('config').hidden=!$('gate').hidden&&!configuring;
+  $('workspace').hidden=$('mission').hidden=!$('gate').hidden;
+  text('configure',configuring?'Cancel setup':'Change setup');
+  if(!$('gate').hidden&&configuring)text('gateInfo','Choose the driver, task and seed, then prepare the run.');
+  $('reset').classList.toggle('primary',Boolean(dirty));
+  $('config').querySelectorAll('select,input').forEach(el=>el.disabled=locked());
+  document.querySelectorAll('[data-op],[data-jog],#run,#finish').forEach(el=>el.disabled=blocked());
+  const editing=state?.mode==='code'&&!dirty&&!waiting(state)&&!preparing;
+  $('code').hidden=!editing;
+  $('msg').hidden=state?.mode==='code'&&!editing;
+  $('workspace').classList.toggle('scripting',editing&&pythonMode());
+  $('pyTools').hidden=!editing||!pythonMode();
+  $('batchHelp').hidden=pythonMode();
+  $('stop').hidden=!running()&&!stopping;
+  $('stop').disabled=stopping;
+  $('clear').hidden=!$('stop').hidden;
+  if(editing&&pythonMode()){
+    const working=running()||stopping;
+    const error=!working&&state.python_error;
+    $('console').classList.toggle('error',Boolean(error));
+    const output=working?'':state.output||'';
+    if($('output').textContent!==output)text('output',output);
+    text('pyStatus',stopping?'Stopping…':working?'Running…':error?'Error':'');
+  }
+  $('finish').disabled=blocked()||(!state.commands&&state.model==='sandbox');
+  $('calls').disabled=blocked()||state?.model==='sandbox';
+  $('finish').classList.toggle('primary',Boolean(state?.success&&!state.done));
+}
+function clock(){
+  if(!state||waiting(state)||preparing)return;
+  if(state.model==='sandbox'){
+    $('clock').classList.remove('warn');$('budget').className='sub';
+    text('budget','Practice');text('clock','');return;
+  }
+  const n=Math.floor(state.seconds+(!state.done&&online&&(state.started||state.seconds>0)?(performance.now()-clockStart)/1000:0));
+  $('clock').classList.toggle('warn',Boolean(state.over_budget));
+  $('budget').className=state.over_budget?'warn':'sub';
+  text('budget',state.over_budget?'Stop agent · soft limit reached':state.budget?'Soft limit '+state.budget+'s':'');
+  text('clock',[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':'));
+}
+let dual=true, cameraRequest;
+function clearFrames(){
+  lastView=shownRev=undefined;
+  cameraRequest?.abort();
+  cameraRequest=undefined;
+  const view=$('view');
+  if(view.src)URL.revokeObjectURL(view.src);
+  view.removeAttribute('src');
+}
+async function frames(rev){
+  if(!state||waiting(state)||preparing||rev===shownRev||lastView===rev)return;
+  lastView=rev;
+  const request=new AbortController();
+  cameraRequest=request;
+  try{
+    // The two perspectives share one JPEG and one revision.
+    const res=await fetch((dual?'/pair.jpg?v=':'/view.jpg?v=')+encodeURIComponent(rev),
+                          {cache:'no-store',signal:request.signal});
+    if(request!==cameraRequest)return;
+    // An older running simulator may still serve this page during an update.
+    if(res.status===404 && dual){
+      $('views').hidden=true;
+      selectLayout(false);
+      return;
+    }
+    if(!res.ok)throw Error('No frame');
+    const blob=await res.blob();
+    if(request!==cameraRequest||waiting(state)||preparing)return;
+    const view=$('view');
+    if(view.src)URL.revokeObjectURL(view.src);
+    view.src=URL.createObjectURL(blob);
+    shownRev=rev;
+  }catch(e){
+    if(request===cameraRequest){lastView=undefined;log('Camera unavailable. Reconnecting…',true)}
+  }
+}
+function selectLayout(pair){
+  if(pair===dual||!state||waiting(state)||preparing)return;
+  clearFrames();
+  dual=pair;
+  $('single').setAttribute('aria-pressed',String(!dual));
+  $('dual').setAttribute('aria-pressed',String(dual));
+  $('cameras').classList.toggle('single',!dual);
+  $('view').alt=dual?'Synchronized oblique views of the robot and workspace':'Main oblique view of the robot and workspace';
+  frames(state.rev);
+}
+$('single').onclick=()=>selectLayout(false);
+$('dual').onclick=()=>selectLayout(true);
+function update(s,force=false){
+  const reset=force||!state||waiting(s)!==waiting(state)||s.autosave?.run_id!==state.autosave?.run_id||
+    ['model','mode','seed','task','python'].some(k=>s[k]!==state[k]);
+  const wasOffline=!online;
+  online=true;state=s;clockStart=performance.now();
+  tag('network',locked()?'Working':'Connected','ok');
+  const next=s.tasks||defaultTasks;
+  if(JSON.stringify(tasks)!==JSON.stringify(next)){
+    tasks=next;
+    $('task').replaceChildren(...Object.entries(tasks).map(([k,v])=>new Option(v,k)));
+  }
+  if(reset){
+    configuring=false;clearFrames();release();
+    text('gateInfo','');text('msg','');
+    text('output','');$('pyTools').querySelector('details').open=false;
+    lastSource=editorBaseline='';
+  }
+  const planar = s.task==='precision'||s.task==='door';
+  document.body.classList.toggle('planar',!waiting(s)&&planar);
+  text('contact',s.lifted?'Block lifted':s.contact?'Contact made':'No contact');
+  if(reset){
+    $('edit').maxLength=pythonMode()?8192:4096;
+    $('edit').placeholder=waiting(s)?'':pythonMode()?'Write Python here…':'Enter robot calls…';
+    text('run',pythonMode()?'▶ Run Python':'▶ Run batch');
+    $('task').value=s.task??'';$('seed').value=s.seed??'';$('driver').value=s.model+':'+s.mode;
+    $('edit').value='';
+    $('calls').value=s.calls??'';
+  }else if(wasOffline) log('Connected.');
+  // Mirror externally submitted programs without touching a local draft or its caret.
+  if(pythonMode()&&!waiting(s)&&!preparing&&typeof s.source==='string'&&s.source!==lastSource){
+    if(reset||(!launching&&$('edit').value===editorBaseline)){
+      $('edit').value=editorBaseline=s.source;
+    }
+    lastSource=s.source;
+  }
+  const driver=$('driver').querySelector('[value="'+s.model+':'+s.mode+'"]').textContent;
+  $('callField').hidden=s.model==='sandbox'||waiting(s);
+  if(waiting(s)){
+    text('gateDriver',driver);text('session','Awaiting reveal');
+    for(const id of ['goal','budget','liveTask','liveSeed','count','grip','eef','msg','contact'])text(id,'');
+    text('clock','00:00');tag('result','Ready');
+    controls();return;
+  }
+  if(preparing)return;
+  controls();
+  if(reset)log(s.model==='sandbox'?'Practice only. Results are not recorded.':'Timer running. Ready for commands.');
+  text('session',s.model==='sandbox'?'Sandbox · unscored':'Scored run');
+  text('driveTitle',driver);
+  text('modeLabel',s.mode==='code'?(pythonMode()?'PYTHON':'BATCH'):planar?'XY ONLY':'XY / Z');
+  const angle = s.task==='door' && s.done && Number.isFinite(s.angle_deg);
+  const error = s.done && Number.isFinite(s.error_mm);
+  const detail = angle ? ' · Final angle '+s.angle_deg.toFixed(1)+'°' :
+    error ? ' · Center error '+s.error_mm.toFixed(2)+' mm (limit '+s.tolerance_mm+' mm)' : '';
+  text('liveTask',(tasks[s.task]||s.task)+detail);
+  text('goal',s.goal||tasks[s.task]||s.task);
+  text('liveSeed',s.seed);text('count',s.robot_commands??s.commands);text('grip',s.grip);
+  text('eef',s.eef.map(v=>Math.round(v*1000)).join('   /   '));
+  tag('result',s.done?(s.success?'Passed':'Failed'):s.success?'Goal met':s.commands?'Running':'Ready',s.success?'ok':s.done?'bad':'');
+  $('joystick').hidden=s.mode!=='joystick';
+  frames(s.rev);clock();
+}
+async function request(path,body){
+  const opts=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'};
+  const res=await fetch('/'+path,opts),d=await res.json();
+  if(!res.ok||d.error)throw Error(d.error||res.statusText);
+  return d;
+}
+async function poll(){
+  if(pending||preparing)return;
+  const token=epoch;
+  pending=true;
+  try{
+    const s=await request('state');
+    if(token===epoch)update(s);
+  }catch(e){
+    if(token===epoch&&!busy){online=false;tag('network','Offline','bad');controls();log(e.message,true)}
+  }finally{pending=false}
+}
+async function send(path,body){
+  if(locked()||!state||!online)return;
+  if(path==='start'?!waiting(state)||changed()||configuring:path!=='reset'&&blocked())return;
+  if(path==='reset'){
+    preparing=body.model!=='sandbox';configuring=false;
+    if(preparing){
+      text('gateDriver',$('driver').selectedOptions[0].textContent);
+      text('session','Preparing');clearFrames();
+    }
+  }
+  launching=path==='python';
+  if(launching)editorBaseline=body.code;
+  busy=true;epoch++;controls();tag('network','Working','ok');
+  const start=state.robot_commands??state.commands;
+  log(path==='reset'?'Preparing run…':path==='start'?'Revealing task…':path==='finish'?'Finishing…':'Executing…');
+  try{
+    const s=await request(path,body);epoch++;
+    preparing=false;update(s,path==='reset'||path==='start');
+    if(path==='finish')log(s.model==='sandbox'?'Practice ended. No score saved.':'Run finished.');
+    else if(path==='python'&&s.python_error)log('Python stopped. See output.',true);
+    else if(path!=='reset'&&path!=='start')log(((s.robot_commands??s.commands)-start)+' command(s) executed. '+(s.success?'Goal met.':'Goal pending.'));
+  }catch(e){
+    preparing=false;
+    if(launching)editorBaseline=lastSource;
+    if(waiting(state)&&path==='reset'){
+      $('task').value=state.task;$('seed').value=state.seed;
+      $('driver').value=state.model+':'+state.mode;
+    }
+    controls();log(e.message,true);
+  }
+  finally{busy=launching=false;epoch++;if(online)tag('network',locked()?'Working':'Connected','ok');controls()}
+}
+$('start').onclick=()=>send('start',{});
+$('configure').onclick=()=>{
+  configuring=!configuring;
+  if(configuring){
+    $('task').value='';$('seed').value='';
+  }else{
+    $('task').value=state.task;$('seed').value=state.seed;
+    $('driver').value=state.model+':'+state.mode;text('gateInfo','');
+  }
+  controls();
+};
+$('config').oninput=controls;
+$('config').onsubmit=e=>{e.preventDefault();send('reset',config())};
+$('finish').onclick=()=>{
+  const calls=$('calls');
+  if(!calls.reportValidity())return;
+  send('finish',state.model!=='sandbox'&&calls.value!==''?{calls:calls.valueAsNumber}:{});
+};
+$('run').onclick=()=>{
+  const code=$('edit').value;
+  if(code.trim())send(pythonMode()?'python':'code',{code});
+  else log(pythonMode()?'Enter Python code to run.':'Enter at least one robot call.',true);
+};
+$('stop').onclick=async()=>{
+  if(stopping||!running())return;
+  // Stop must bypass the ordinary request lock while POST /python is pending.
+  stopping=true;controls();
+  try{
+    const s=await request('stop',{});
+    // A completed program can race the stop reply. Its final output wins.
+    if(!launching&&state.python_busy){epoch++;update(s)}
+  }catch(e){if(running())log(e.message,true)}
+  finally{stopping=false;controls();poll()}
+};
+$('edit').onkeydown=e=>{
+  if(e.isComposing)return;
+  if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();$('run').click()}
+  if(e.key==='Tab'&&pythonMode()&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+    const t=e.target;
+    if(t.selectionStart!==t.selectionEnd)return;
+    e.preventDefault();
+    if(t.value.length+4<=t.maxLength)t.setRangeText('    ',t.selectionStart,t.selectionEnd,'end');
+  }
+};
+$('clear').onclick=()=>{$('edit').value='';$('edit').focus()};
+document.querySelectorAll('.step').forEach(b=>b.onclick=()=>{
+  document.querySelector('.step.active').classList.remove('active');b.classList.add('active');step=parseInt(b.textContent);
+});
+function jog(x,y,z=0){return send('act',{op:'jog',dx:Math.round(x*step),dy:Math.round(y*step),dz:z*step})}
+document.querySelectorAll('[data-jog]').forEach(b=>b.onclick=()=>jog(...b.dataset.jog.split(',').map(Number)));
+document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>send('act',{op:b.dataset.op}));
+const knob=$('knob');
+let active=null,vector;
+function release(){
+  active=null;vector=null;knob.style.transform='';
+}
+function move(){
+  if(active!==null&&vector&&!blocked()&&state.mode==='joystick')jog(...vector);
+}
+knob.onpointerdown=e=>{
+  if(blocked()||active!==null)return;
+  e.preventDefault();active=e.pointerId;vector=null;knob.setPointerCapture(active);
+
+};
+knob.onpointermove=e=>{
+  if(active!==e.pointerId)return;
+  const rect=$('stick').getBoundingClientRect(),x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
+  const length=Math.hypot(x,y),factor=Math.min(1,45/(length||1));
+  knob.style.transform='translate('+x*factor+'px,'+y*factor+'px)';
+
+  vector=length>12?[x/length,y/length]:null;
+
+};
+knob.onpointerup=e=>{if(active===e.pointerId){move();release()}};
+knob.onlostpointercapture=knob.onpointercancel=release;
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+function schedule(){poll();setTimeout(schedule,locked()?105:420)}
+schedule();setInterval(clock,200);
+</script>
+</html>

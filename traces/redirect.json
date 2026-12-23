@@ -1,0 +1,108 @@
+{
+  "task": "redirect",
+  "model": "astra",
+  "mode": "code",
+  "seed": 0,
+  "seconds": 56.683,
+  "calls": null,
+  "success": true,
+  "robot_commands": 11,
+  "goal": "Lift red. Place its center inside the active blue inner ring (≤ 12 mm), release and retreat.",
+  "stage": "redirected",
+  "tolerance_mm": 12,
+  "error_mm": 2.190859709,
+  "backend": "local-panda",
+  "status": "finished",
+  "commands": [
+    {
+      "op": "move_xy",
+      "x": 300,
+      "y": 300
+    },
+    {
+      "op": "pick_z"
+    },
+    {
+      "op": "jog",
+      "dx": 26,
+      "dy": -4
+    },
+    {
+      "op": "close"
+    },
+    {
+      "op": "hover"
+    },
+    {
+      "op": "move_xy",
+      "x": 184,
+      "y": 282
+    },
+    {
+      "op": "place_z"
+    },
+    {
+      "op": "jog",
+      "dx": -17,
+      "dy": -12
+    },
+    {
+      "op": "open"
+    },
+    {
+      "op": "hover"
+    },
+    {
+      "op": "wait"
+    }
+  ],
+  "command_seconds": [
+    7.093,
+    7.563,
+    17.179,
+    17.572,
+    18.23,
+    33.602,
+    34.064,
+    45.73,
+    46.103,
+    46.707,
+    46.921
+  ],
+  "initial_goal": "Lift red. Place its center inside the active blue inner ring (≤ 12 mm), release and retreat.",
+  "frame_count": 62,
+  "submissions": [
+    {
+      "start_seconds": 6.34,
+      "end_seconds": 7.567,
+      "source": "robot.move_xy(300,300)\nrobot.pick_z()\n",
+      "output": "",
+      "error": false,
+      "commands": 2
+    },
+    {
+      "start_seconds": 16.682,
+      "end_seconds": 18.233,
+      "source": "robot.jog(26,-4)\nrobot.close()\nrobot.hover()\n",
+      "output": "",
+      "error": false,
+      "commands": 3
+    },
+    {
+      "start_seconds": 32.871,
+      "end_seconds": 34.068,
+      "source": "robot.move_xy(184,282)\nrobot.place_z()\n",
+      "output": "",
+      "error": false,
+      "commands": 2
+    },
+    {
+      "start_seconds": 45.176,
+      "end_seconds": 46.924,
+      "source": "robot.jog(-17,-12)\nrobot.open()\nrobot.hover()\nrobot.wait()\n",
+      "output": "",
+      "error": false,
+      "commands": 4
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "task": "door",
+  "model": "astra",
+  "mode": "code",
+  "seed": 0,
+  "seconds": 4481.433,
+  "calls": null,
+  "success": true,
+  "robot_commands": 12,
+  "goal": "Push the yellow end past the green line (70°), then back away and let the gate settle.",
+  "angle_deg": 90.0,
+  "target_deg": 70.0,
+  "contact": false,
+  "backend": "local-panda",
+  "status": "finished",
+  "commands": [
+    {
+      "op": "jog",
+      "dx": 35,
+      "dy": 0
+    },
+    {
+      "op": "jog",
+      "dx": 0,
+      "dy": -45
+    },
+    {
+      "op": "jog",
+      "dx": -5,
+      "dy": -35
+    },
+    {
+      "op": "jog",
+      "dx": -12,
+      "dy": -35
+    },
+    {
+      "op": "jog",
+      "dx": -23,
+      "dy": -30
+    },
+    {
+      "op": "jog",
+      "dx": -34,
+      "dy": -17
+    },
+    {
+      "op": "jog",
+      "dx": -38,
+      "dy": -7
+    },
+    {
+      "op": "jog",
+      "dx": -29,
+      "dy": 4
+    },
+    {
+      "op": "jog",
+      "dx": 50,
+      "dy": 30
+    },
+    {
+      "op": "jog",
+      "dx": 40,
+      "dy": 40
+    },
+    {
+      "op": "wait"
+    },
+    {
+      "op": "wait"
+    }
+  ],
+  "command_seconds": [
+    4452.927,
+    4460.909,
+    4461.544,
+    4470.095,
+    4471.03,
+    4471.738,
+    4472.269,
+    4472.782,
+    4473.32,
+    4473.849,
+    4474.109,
+    4474.359
+  ],
+  "initial_goal": "Push the yellow end past the green line (70°), then back away and let the gate settle.",
+  "frame_count": 79,
+  "submissions": [
+    {
+      "start_seconds": 67.403,
+      "end_seconds": 67.586,
+      "source": "robot.jog(35,0,-35)\n",
+      "output": "Line 1 · ValueError: Height and grip are locked. Use XY or wait.",
+      "error": true,
+      "commands": 0
+    },
+    {
+      "start_seconds": 4452.259,
+      "end_seconds": 4452.931,
+      "source": "robot.jog(35,0)\n",
+      "output": "",
+      "error": false,
+      "commands": 1
+    },
+    {
+      "start_seconds": 4460.078,
+      "end_seconds": 4461.547,
+      "source": "robot.jog(0,-45)\nrobot.jog(-5,-35)\n",
+      "output": "",
+      "error": false,
+      "commands": 2
+    },
+    {
+      "start_seconds": 4468.697,
+      "end_seconds": 4474.368,
+      "source": "robot.jog(-12,-35)\nrobot.jog(-23,-30)\nrobot.jog(-34,-17)\nrobot.jog(-38,-7)\nrobot.jog(-29,4)\nrobot.jog(50,30)\nrobot.jog(40,40)\nrobot.wait()\nrobot.wait()\n",
+      "output": "",
+      "error": false,
+      "commands": 9
+    }
+  ],
+  "timing_note": "Connection interrupted and the same episode resumed. Exclude elapsed time from speed comparisons."
+}
