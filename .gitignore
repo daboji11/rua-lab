@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.deps/
+.venv/
+runs/
+.DS_Store
+.env
+.env.*
+*.dylib
+*.so
